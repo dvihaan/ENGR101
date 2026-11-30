@@ -1,0 +1,39 @@
+{
+    "version": "2.0.0",
+    "options": {
+        "shell": {
+            "executable": "powershell.exe",
+            "args": ["-NoProfile", "-Command"]
+        }
+    },
+    "tasks": [
+        {
+            "label": "Build active file",
+            "detail": "Compile only the open .cpp file (Ctrl+Shift+B)",
+            "type": "shell",
+            "command": "& '${config:cpp.gpp}' -g -Wall -pedantic -std=c++17 '${file}' -o '${fileDirname}\\${fileBasenameNoExtension}.exe'",
+            "options": { "cwd": "${fileDirname}" },
+            "problemMatcher": ["$gcc"],
+            "group": { "kind": "build", "isDefault": true }
+        },
+        {
+            "label": "Build active file + helper .cpp files",
+            "detail": "Compile the open file plus every .cpp in its folder that has no main() (e.g. rover_mission.cpp + rover.cpp)",
+            "type": "shell",
+            "command": "$helpers = Get-ChildItem -Filter *.cpp | Where-Object { $_.Name -ne '${fileBasename}' -and -not (Select-String -Path $_.FullName -Pattern '\\bmain\\s*\\(' -Quiet) } | ForEach-Object { $_.Name }; Write-Host \"Compiling ${fileBasename} $helpers\"; & '${config:cpp.gpp}' -g -Wall -pedantic -std=c++17 '${fileBasename}' $helpers -o '${fileBasenameNoExtension}.exe'",
+            "options": { "cwd": "${fileDirname}" },
+            "problemMatcher": ["$gcc"],
+            "group": "build"
+        },
+        {
+            "label": "Build and run active file",
+            "detail": "Compile the open .cpp file, then run it in the terminal",
+            "type": "shell",
+            "command": "& '.\\${fileBasenameNoExtension}.exe'",
+            "options": { "cwd": "${fileDirname}" },
+            "dependsOn": "Build active file",
+            "problemMatcher": [],
+            "presentation": { "focus": true }
+        }
+    ]
+}
